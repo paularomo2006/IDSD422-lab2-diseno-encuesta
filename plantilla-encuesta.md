@@ -7,70 +7,54 @@
 **Enfoque del equipo (aprobado en clase):**  Precios - percepción frente a la competencia
 
 
-> **Formato del entregable:** exporta esta plantilla completada a PDF, con el enlace de tu fork en la carátula, y guarda el PDF en `informes/` del fork. Entrega el PDF y el enlace del fork en el aula virtual.
-
 ## 1. Objetivo de la encuesta
-Conocer que opinan los clientes sobre los precios de Retail Andina en comparación con los diferentes supermercados de Quito. Con las respuestas se busca identificar qué porcentaje de personas considera que sus precios son bajos, altos o similares con respecto a los diferentes proveedores.  
-
+Conocer qué opinan los clientes sobre los precios de Retail Andina en comparación con los diferentes supermercados de Quito. Con las respuestas se busca identificar qué porcentaje de personas considera que sus precios son bajos, altos o similares con respecto a los diferentes proveedores.
 ## 2. Población objetivo
 
-- Población: personas mayores de 25 años, residentes de la ciudad de Quito, con responsabilidad total o compartida en la compra de alimentos para el hogar, que adquieren alimentos en supermercados Retail Andina al menos una vez al mes. 
+- Población: Personas de 18 años o más, residentes de la ciudad de Quito, que realizan compras en RetailAndina al menos una vez al mes y participan en las compras del hogar.
 
-- Límites y justificación: la distinción en la edad se hace debido a las responsabilidades que maneja un individuo
+- Límites y justificación: Se amplía el rango de edad con el propósito de incluir consumidores jóvenes y conocer las diferentes percepciones sobre los precios de RetailAndina, considerando que los hábitos de consumo y las responsabilidades económicas pueden variar según la edad.
 
 ## 3. Método de muestreo
 
-- Método: Estratificado por grupos de edad 
+- Método: Muestreo por conveniencia. 
 - Tamaño y justificación:
-En un inicio, los encuestados corresponden a todas aquellas personas que se encuentran descritas en población. Posteriormente, se dividirán en dos grupos de edad: personas de 25 a 35 años y otro de 36 en adelante. Es decir, se establece un estrato por cada uno de los rangos de edad indicados anteriormente. 
+Se buscará recolectar un total de 25 respuestas reales mediante un muestreo no probabilístico por conveniencia. Posteriormente, los participantes se clasificarán en tres grupos de edad: personas menores de 25 años, personas de 25 a 35 años y personas de 36 años o más.
 
-Se busca obtener entre 15 a 25 respuestas donde participe la población objetivo entre los dos grupos de edad. El objetivo de realizar dicha separación por estratos es comparar la percepción de los precios de RetailAndina considerando que las responsabilidades económicas, los hábitos de consumo y las prioridades al momento de realizar compras pueden variar entre personas de distintas edades. Siendo que estas diferencias podrían influir directamente en la forma en que los clientes perciben los precios y la manera en que los comparan con los de otros supermercados.
+El objetivo de realizar dicha separación por grupos de edad será comparar la percepción de los precios de RetailAndina, considerando que las responsabilidades económicas, los hábitos de consumo y las prioridades al momento de realizar compras pueden variar entre personas de distintas edades. Estas diferencias podrían influir directamente en la forma en que los clientes perciben los precios y en la manera en que los comparan con los de otros supermercados.
+
+Adicionalmente, se incorporarán 75 respuestas simuladas con fines académicos, llegando a un total de 100 registros. Estas respuestas se diferenciarán de las reales mediante la columna Origen y no representarán información recolectada directamente de los clientes.
 
 - Cómo se seleccionarán los participantes:
-Los participantes serán todas aquellas personas fácilmente accesibles por los miembros del equipo. Por esto, entiéndase amigos, familiares o conocidos que, a su vez, cumplen con las características planteadas en la descripción de la población. 
+Los participantes serán todas aquellas personas fácilmente accesibles por los miembros del equipo. Por esto, entiéndase amigos, familiares o conocidos que, a su vez, cumplan con las características planteadas en la descripción de la población. Por esta razón, se utilizará un muestreo no probabilístico por conveniencia.
 
-En el caso de haber personas que respondan a la encuesta y no cumplan los requisitos establecidos, sus respuestas no serán consideradas para el análisis final. De esta manera, nos aseguraremos de trabajar con las personas que pertenezcan a la población definida. 
+En el caso de haber personas que respondan a la encuesta y no cumplan los requisitos establecidos, sus respuestas no serán consideradas para el análisis final. De esta manera, se buscará trabajar únicamente con las personas que pertenezcan a la población definida.
+
+Se deberá tener en cuenta que, debido al método de muestreo seleccionado, los resultados no podrán generalizarse a toda la población de clientes de RetailAndina.
 
 
-- **Equivalente en código (Python o R):** la línea que implementa tu método sobre un CSV de clientes (aleatorio simple, estratificado o conveniencia) con el resultado de una corrida con semilla, y una frase sobre por qué tu método (y no la conveniencia) justifica el hito.
+- **Equivalente en código (Python o R):** Se utilizará el archivo
+  encuesta_respuestas.csv para seleccionar las respuestas reales
+  y verificar la cantidad de participantes por cada grupo de edad.
 
 ```python
-import pandas as pd 
-df = pd.read_csv(url_400)
+import pandas as pd
 
-# Filtrar clientes que viven en Quito 
-df = df[df["ciudad"] == "Quito"].copy()
+df = pd.read_csv('plantillas/encuesta_respuestas.csv')
 
-# Clasificar los clientes por grupos de edad 
-df["grupo_edad"] = df["edad"].apply( 
-    lambda edad: "25 a 35 años" if 25 <= edad <= 35 
-    else "Mayores de 36 años" if edad > 36 
-    else None 
-) 
+muestra = df[df['Origen'] == 'real'].copy()
 
-# Excluir registros que no pertenecen a los grupos 
-df = df.dropna(subset=["grupo_edad"]) 
-
-# Seleccionar hasta 10 clientes por cada grupo 
-muestra = ( 
-    df.groupby("grupo_edad", group_keys=False) 
-    .apply( 
-        lambda grupo: grupo.sample( 
-            n=min(10, len(grupo)), 
-            random_state=42 
-         ) 
-     ) 
-) 
- 
-print("Clientes seleccionados:") 
-print(muestra) 
-
-print("\nCantidad de clientes por grupo:") 
-print(muestra["grupo_edad"].value_counts()) 
+print('Cantidad de respuestas reales:', len(muestra))
+print(muestra['edad'].value_counts())
 ```
+ 
 
-El código utiliza la base de los 400 clientes de Retail Andina. Primero, se selecciona a los clientes que viven en Quito para después clasificarlos en los dos grupos de edad y se eligen hasta 10 registros por grupo utilizando min(10, len(grupo)), con el fin de evitar errores en el caso de que la cantidad de registros disponibles sea menor a 10. 
+Muestra de la salida al ejecutar el código respectivo:  
+![Salida del código de verificación de la muestra](image.png)
 
+El código utiliza el archivo encuesta_respuestas.csv, el cual contiene un total de 100 registros. Primero, se realiza un filtro mediante la columna Origen, con el fin de seleccionar únicamente las respuestas reales. Posteriormente, mediante la función len(), se obtiene la cantidad de respuestas reales y, utilizando la función value_counts(), se determina la cantidad de personas que pertenecen a cada grupo de edad. 
+
+Como resultado de la ejecución del código, se obtuvieron 25 respuestas reales, de las cuales 12 corresponden a personas menores de 25 años, 5 a personas de 25 a 35 años y 8 a personas de 36 años o más. 
 ## 4. Cuestionario (5–10 preguntas)
 
 | # | Pregunta | Tipo de variable | Dtype al cargar | Opciones / escala |
@@ -92,15 +76,15 @@ El código utiliza la base de los 400 clientes de Retail Andina. Primero, se sel
 | Sesgo potencial | Mitigación |
 |---|---|
 | 1. Sesgo de respuesta: Algunos participantes podrían no recordar correctamente los precios o promociones de RetailAndina y otros supermercados, lo que podría afectar sus comparaciones.  |Incluir opciones como "No sabe o no puede comparar" y "No conozco sus promociones". Además, realizar una prueba piloto del cuestionario y, cuando sea posible, utilizar precios de referencia para facilitar las comparaciones.  |
-| 2. Sesgo de selección: Al encuestar principalmente a familiares, amigos y conocidos, es posible que sus opiniones no representen a todos los clientes de RetailAndina. |Establecer cuotas por grupos de edad para evitar concentrar las respuestas en un solo grupo. También se declarará que el muestreo es no probabilístico por cuotas y que los resultados no pueden generalizarse a toda la población.  |
+| 2. Sesgo de selección: Al encuestar principalmente a familiares, amigos y conocidos, es posible que sus opiniones no representen a todos los clientes de RetailAndina. |Se buscará encuestar a personas de diferentes grupos de edad y de distintos círculos sociales, con el fin de evitar concentrar las respuestas en un solo grupo. Además, se declarará que el muestreo será no probabilístico por conveniencia y que los resultados obtenidos no podrán generalizarse a toda la población de clientes de RetailAndina. |
 
 ## 6. Confidencialidad (RA3)
 
 - Datos personales que se piden y por qué:
-En este caso, no será necesario pedir nombres, números de cédula, teléfonos ni correos electrónicos. Solo necesitaremos la edad, ya que, con esa información, a cada persona se la puede segmentar de acuerdo al grupo que pertenece, si está entre 25 a 35 años o es superior a los 36 años.
+En este caso, no será necesario pedir nombres, números de cédula, teléfonos ni correos electrónicos. Solo necesitaremos conocer el rango de edad, ya que, con esa información, a cada persona se la podrá segmentar de acuerdo con el grupo al que pertenece: menores de 25 años, personas de 25 a 35 años y personas de 36 años o más.
 
 - Plan de anonimización (qué se quita o codifica antes de compartir):
-Como la encuesta es anónima desde el inicio, no tendremos datos privados que ocultar. Sin embargo, antes de entregar el archivo final, procederemos con la revisión de las respuestas de texto para asegurarnos de borrar cualquier nombre propio o dato personal que el cliente haya escrito por accidente.  
+Como la encuesta no solicitará datos personales que identifiquen directamente a los participantes, se mantendrá la confidencialidad de sus respuestas. Sin embargo, antes de entregar el archivo final, procederemos con la revisión de las respuestas de texto para asegurarnos de borrar cualquier nombre propio o dato personal que el cliente haya escrito por accidente. También se revisarán las fechas y horas registradas para evitar la identificación indirecta de los participantes.
 
 ## 7. Verificación con herramientas (Python/R)
 
