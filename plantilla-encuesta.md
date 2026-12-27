@@ -50,7 +50,7 @@ print(muestra['edad'].value_counts())
  
 
 Muestra de la salida al ejecutar el código respectivo:  
-![Salida del código de verificación de la muestra](image.png)
+![Salida del código de verificación de la muestra](figuras/verificacion_muestra.png)
 
 El código utiliza el archivo encuesta_respuestas.csv, el cual contiene un total de 100 registros. Primero, se realiza un filtro mediante la columna Origen, con el fin de seleccionar únicamente las respuestas reales. Posteriormente, mediante la función len(), se obtiene la cantidad de respuestas reales y, utilizando la función value_counts(), se determina la cantidad de personas que pertenecen a cada grupo de edad. 
 
