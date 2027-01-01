@@ -125,3 +125,53 @@ print(clasificacion.to_string(index=False))
 print("\nTodas las columnas clasificadas:",
       set(encuesta.columns) == set(clasificacion["variable"]))
 print("Edad y gasto son rangos ordinales, no mediciones cuantitativas exactas.")
+
+# 5. Forma, centro, dispersión y percentiles
+MAPA_PROMOCIONES = {
+    "1 Nada atractivas": 1,
+    "2 Poco atractivas": 2,
+    "3 Neutral": 3,
+    "4 Atractivas": 4,
+    "5 Muy atractivas": 5,
+}
+
+MAPA_FIDELIZACION = {
+    "1 Nada dispuesto": 1,
+    "2 Poco dispuesto": 2,
+    "3 Neutral": 3,
+    "4 Dispuesto": 4,
+    "5 Muy dispuesto": 5,
+}
+
+CUANTILES_OBJETIVO = [0.10, 0.25, 0.50, 0.75, 0.90]
+
+def calcular_metricas_distribucion(serie: pd.Series, mapa: dict, etiqueta: str, unidad: str) -> dict:
+    valores = serie.map(mapa).dropna()
+    q = valores.quantile(CUANTILES_OBJETIVO)
+    media = float(valores.mean())
+    mediana = float(q.loc[0.50])
+    return {
+        "variable": etiqueta,
+        "unidad": unidad,
+        "n_validos": int(len(valores)),
+        "excluidos_no_numericos": int(serie.notna().sum() - len(valores)),
+        "min": float(valores.min()),
+        "max": float(valores.max()),
+        "rango": float(valores.max() - valores.min()),
+        "media": media,
+        "mediana_q2": mediana,
+        "diff_media_mediana": media - mediana,
+        "desv_std": float(valores.std()),
+        "iqr": float(q.loc[0.75] - q.loc[0.25]),
+        "skew": float(valores.skew()),
+        "modas": [float(m) for m in valores.mode().tolist()],
+        "p10": float(q.loc[0.10]),
+        "q1": float(q.loc[0.25]),
+        "q3": float(q.loc[0.75]),
+        "p90": float(q.loc[0.90]),
+    }
+
+resumen_punto_5 = pd.DataFrame([
+    calcular_metricas_distribucion(encuesta["promociones"], MAPA_PROMOCIONES, "promociones", "puntos (1-5)"),
+    calcular_metricas_distribucion(encuesta["fidelizacion"], MAPA_FIDELIZACION, "fidelizacion", "puntos (1-5)"),
+])
